@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.PriorityQueue;
@@ -330,6 +329,13 @@ public class Main {
         Store greenwich = new Store("Greenwich Supermarket");
         Store lewisham = new Store("Lewisham Supermarket");
 
+        // CREATE A STORE LIST
+        ArrayList<Store> stores = new ArrayList<>();
+
+        stores.add(eltham);
+        stores.add(greenwich);
+        stores.add(lewisham);
+
         // CREATE REPLENISHMENT REQUESTS
         PriorityQueue<ReplenishmentRequest> requestQueue =
                 new PriorityQueue<>(
@@ -604,6 +610,131 @@ public class Main {
         } else {
 
             System.out.println("No product removed.");
+        }
+
+        // STORE MANAGEMENT MENU
+        System.out.println("\nSTORE MANAGEMENT");
+        System.out.println("1. Add a new store");
+        System.out.println("2. Display all stores");
+        System.out.println("3. Search for a store");
+        System.out.println("4. Remove a store");
+        System.out.print("Choose an option: ");
+
+        int storeChoice = scanner.nextInt();
+        scanner.nextLine();
+
+        switch (storeChoice) {
+
+            case 1:
+
+                System.out.print("Enter new store name: ");
+                String newStoreName = scanner.nextLine();
+
+                boolean storeExists = false;
+
+                for (Store store : stores) {
+
+                    if (store.storeName.equalsIgnoreCase(newStoreName)) {
+                        storeExists = true;
+                        break;
+                    }
+                }
+
+                if (newStoreName.trim().isEmpty()) {
+
+                    System.out.println("Store name cannot be empty.");
+
+                } else if (storeExists) {
+
+                    System.out.println("This store already exists.");
+
+                } else {
+
+                    Store newStore = new Store(newStoreName);
+                    stores.add(newStore);
+
+                    System.out.println(
+                            "New store added successfully.");
+                }
+
+                break;
+
+            case 2:
+
+                System.out.println("\nREGISTERED STORES");
+
+                if (stores.isEmpty()) {
+
+                    System.out.println("No stores registered.");
+
+                } else {
+
+                    for (Store store : stores) {
+                        System.out.println(store.storeName);
+                    }
+                }
+
+                break;
+
+            case 3:
+
+                System.out.print("Enter store name to search: ");
+                String searchStoreName = scanner.nextLine();
+
+                boolean storeFound = false;
+
+                for (Store store : stores) {
+
+                    if (store.storeName.equalsIgnoreCase(searchStoreName)) {
+
+                        System.out.println(
+                                "Store found: " + store.storeName);
+
+                        storeFound = true;
+                        break;
+                    }
+                }
+
+                if (!storeFound) {
+                    System.out.println("Store not found.");
+                }
+
+                break;
+
+            case 4:
+
+                System.out.print("Enter store name to remove: ");
+                String removeStoreName = scanner.nextLine();
+
+                Store storeToRemove = null;
+
+                for (Store store : stores) {
+
+                    if (store.storeName.equalsIgnoreCase(removeStoreName)) {
+
+                        storeToRemove = store;
+                        break;
+                    }
+                }
+
+                if (storeToRemove != null) {
+
+                    stores.remove(storeToRemove);
+
+                    System.out.println(
+                            storeToRemove.storeName
+                            + " removed successfully.");
+
+                } else {
+
+                    System.out.println("Store not found.");
+                }
+
+                break;
+
+            default:
+
+                System.out.println("Invalid store management option.");
         }
 
         scanner.close();
