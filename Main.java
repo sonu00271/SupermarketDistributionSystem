@@ -1,7 +1,12 @@
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.Scanner;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class Main {
 
@@ -12,7 +17,8 @@ public class Main {
         // CREATE PRODUCTS
         ArrayList<Product> products = new ArrayList<>();
 
-        products.add(new Product("P001", "Milk", "Dairy", 1.75, 50, 70));
+        products.add(new Product("P001", 
+        "Milk", "Dairy", 1.75, 50, 70));
         products.add(new Product("P002", "Bread", "Bakery", 1.20, 15, 90));
         products.add(new Product("P003", "Rice", "Grains", 2.50, 30, 40));
         products.add(new Product("P004", "Cheese", "Dairy", 3.00, 10, 25));
@@ -324,17 +330,13 @@ public class Main {
                     + " - Price: £" + product.price);
         }
 
-        // CREATE STORES
+        // LOAD REGISTERED STORES
+        ArrayList<Store> stores = loadStores();
+
+        // CREATE STORES FOR REPLENISHMENT REQUESTS
         Store eltham = new Store("Eltham Supermarket");
         Store greenwich = new Store("Greenwich Supermarket");
         Store lewisham = new Store("Lewisham Supermarket");
-
-        // CREATE A STORE LIST
-        ArrayList<Store> stores = new ArrayList<>();
-
-        stores.add(eltham);
-        stores.add(greenwich);
-        stores.add(lewisham);
 
         // CREATE REPLENISHMENT REQUESTS
         PriorityQueue<ReplenishmentRequest> requestQueue =
@@ -652,6 +654,7 @@ public class Main {
 
                     Store newStore = new Store(newStoreName);
                     stores.add(newStore);
+                    saveStores(stores);
 
                     System.out.println(
                             "New store added successfully.");
@@ -720,6 +723,7 @@ public class Main {
                 if (storeToRemove != null) {
 
                     stores.remove(storeToRemove);
+                    saveStores(stores);
 
                     System.out.println(
                             storeToRemove.storeName
@@ -738,6 +742,61 @@ public class Main {
         }
 
         scanner.close();
+    }
+
+    // FILE USED TO SAVE REGISTERED STORE NAMES
+    private static final Path STORE_FILE = Paths.get("stores.txt");
+
+    // LOAD STORES FROM THE FILE
+    private static ArrayList<Store> loadStores() {
+
+        ArrayList<Store> stores = new ArrayList<>();
+
+        if (Files.exists(STORE_FILE)) {
+
+            try {
+                for (String name : Files.readAllLines(STORE_FILE)) {
+
+                    if (!name.trim().isEmpty()) {
+                        stores.add(new Store(name.trim()));
+                    }
+                }
+
+            } catch (IOException e) {
+                System.out.println(
+                        "Could not load stores: " + e.getMessage());
+            }
+
+        } else {
+
+            // ADD DEFAULT STORES WHEN THE FILE DOES NOT EXIST
+            stores.add(new Store("Eltham Supermarket"));
+            stores.add(new Store("Greenwich Supermarket"));
+            stores.add(new Store("Lewisham Supermarket"));
+
+            saveStores(stores);
+        }
+
+        return stores;
+    }
+
+    // SAVE REGISTERED STORE NAMES TO THE FILE
+    private static void saveStores(ArrayList<Store> stores) {
+
+        ArrayList<String> storeNames = new ArrayList<>();
+
+        for (Store store : stores) {
+            storeNames.add(store.storeName);
+        }
+
+        try {
+            Files.write(STORE_FILE, storeNames);
+            System.out.println("Store list saved successfully.");
+
+        } catch (IOException e) {
+            System.out.println(
+                    "Could not save stores: " + e.getMessage());
+        }
     }
 
     // DISPLAY PRODUCT WITH STOCK FROM BOTH CENTRES
