@@ -2,4 +2,5 @@ P002|Bread|Bakery|1.2|90
 P001|Milk|Dairy|1.75|70
 P003|Rice|Grains|2.5|40
 P005|Test Juice|Beverages|2.5|35
+P006|Orange Juice|Beverages|2.5|60
 P004|Cheese|Dairy|3.0|25

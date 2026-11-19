@@ -1,0 +1,8 @@
+London Distribution Centre|P004|10
+London Distribution Centre|P006|30
+London Distribution Centre|P001|0
+London Distribution Centre|P003|55
+London Distribution Centre|P002|15
+Manchester Distribution Centre|P004|40
+Manchester Distribution Centre|P001|0
+Manchester Distribution Centre|P002|60
