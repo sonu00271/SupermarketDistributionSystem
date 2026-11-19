@@ -39,6 +39,31 @@ public class ReplenishmentRequest {
         return (shortage * 2) + deadlineUrgency;
     }
 
+    // Update current stock
+    public void updateCurrentStock(int newStock) {
+
+        if (newStock >= 0) {
+            currentStock = newStock;
+        }
+    }
+
+    // Update expected demand
+    public void updateExpectedDemand(int newDemand) {
+
+        if (newDemand >= 0) {
+            expectedDemand = newDemand;
+        }
+    }
+
+    // Update delivery deadline
+    public void updateDeadline(int newDays) {
+
+        if (newDays >= 0) {
+            daysUntilDeadline = newDays;
+        }
+    }
+
+    // Display request details
     public void displayRequest() {
 
         System.out.println("Request ID: " + requestId);

@@ -1,0 +1,2 @@
+Greenwich Supermarket|P005|20
+Lewisham Supermarket|P003|10
