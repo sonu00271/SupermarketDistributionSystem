@@ -555,24 +555,63 @@ public class Main {
 
                     int needed = request.quantity;
 
-                    int allocatedFromLondon = Math.min(
-                            centre.getAvailableStock(request.productCode),
-                            needed);
+                    // CHECK STOCK IN BOTH DISTRIBUTION CENTRES
+                    int londonAvailable =
+                            centre.getAvailableStock(request.productCode);
 
-                    if (allocatedFromLondon > 0) {
-                        centre.removeStock(
-                                request.productCode, allocatedFromLondon);
-                    }
+                    int manchesterAvailable =
+                            centre2.getAvailableStock(request.productCode);
 
-                    int stillNeeded = needed - allocatedFromLondon;
+                    int allocatedFromLondon = 0;
+                    int allocatedFromManchester = 0;
 
-                    int allocatedFromManchester = Math.min(
-                            centre2.getAvailableStock(request.productCode),
-                            stillNeeded);
+                    // USE THE DISTRIBUTION CENTRE WITH MORE STOCK FIRST
+                    // IF STOCK IS EQUAL, LONDON IS USED FIRST
+                    if (londonAvailable >= manchesterAvailable) {
 
-                    if (allocatedFromManchester > 0) {
-                        centre2.removeStock(
-                                request.productCode, allocatedFromManchester);
+                        allocatedFromLondon =
+                                Math.min(londonAvailable, needed);
+
+                        if (allocatedFromLondon > 0) {
+                            centre.removeStock(
+                                    request.productCode,
+                                    allocatedFromLondon);
+                        }
+
+                        int stillNeeded =
+                                needed - allocatedFromLondon;
+
+                        allocatedFromManchester =
+                                Math.min(manchesterAvailable, stillNeeded);
+
+                        if (allocatedFromManchester > 0) {
+                            centre2.removeStock(
+                                    request.productCode,
+                                    allocatedFromManchester);
+                        }
+
+                    } else {
+
+                        allocatedFromManchester =
+                                Math.min(manchesterAvailable, needed);
+
+                        if (allocatedFromManchester > 0) {
+                            centre2.removeStock(
+                                    request.productCode,
+                                    allocatedFromManchester);
+                        }
+
+                        int stillNeeded =
+                                needed - allocatedFromManchester;
+
+                        allocatedFromLondon =
+                                Math.min(londonAvailable, stillNeeded);
+
+                        if (allocatedFromLondon > 0) {
+                            centre.removeStock(
+                                    request.productCode,
+                                    allocatedFromLondon);
+                        }
                     }
 
                     int totalAllocated =
@@ -667,28 +706,70 @@ public class Main {
 
                                 int needed = pending.quantity;
 
-                                int retryFromLondon = Math.min(
+                                // CHECK STOCK IN BOTH CENTRES AGAIN
+                                int londonAvailable =
                                         centre.getAvailableStock(
-                                                pending.productCode),
-                                        needed);
+                                                pending.productCode);
 
-                                if (retryFromLondon > 0) {
-                                    centre.removeStock(
-                                            pending.productCode,
-                                            retryFromLondon);
-                                }
-
-                                int stillNeeded = needed - retryFromLondon;
-
-                                int retryFromManchester = Math.min(
+                                int manchesterAvailable =
                                         centre2.getAvailableStock(
-                                                pending.productCode),
-                                        stillNeeded);
+                                                pending.productCode);
 
-                                if (retryFromManchester > 0) {
-                                    centre2.removeStock(
-                                            pending.productCode,
-                                            retryFromManchester);
+                                int retryFromLondon = 0;
+                                int retryFromManchester = 0;
+
+                                // USE THE CENTRE WITH MORE STOCK FIRST
+                                if (londonAvailable >= manchesterAvailable) {
+
+                                    retryFromLondon =
+                                            Math.min(londonAvailable, needed);
+
+                                    if (retryFromLondon > 0) {
+                                        centre.removeStock(
+                                                pending.productCode,
+                                                retryFromLondon);
+                                    }
+
+                                    int stillNeeded =
+                                            needed - retryFromLondon;
+
+                                    retryFromManchester =
+                                            Math.min(
+                                                    manchesterAvailable,
+                                                    stillNeeded);
+
+                                    if (retryFromManchester > 0) {
+                                        centre2.removeStock(
+                                                pending.productCode,
+                                                retryFromManchester);
+                                    }
+
+                                } else {
+
+                                    retryFromManchester =
+                                            Math.min(
+                                                    manchesterAvailable,
+                                                    needed);
+
+                                    if (retryFromManchester > 0) {
+                                        centre2.removeStock(
+                                                pending.productCode,
+                                                retryFromManchester);
+                                    }
+
+                                    int stillNeeded =
+                                            needed - retryFromManchester;
+
+                                    retryFromLondon =
+                                            Math.min(
+                                                    londonAvailable,
+                                                    stillNeeded);
+
+                                    if (retryFromLondon > 0) {
+                                        centre.removeStock(
+                                                pending.productCode,
+                                                retryFromLondon);
+                                    }
                                 }
 
                                 int retryTotal =
@@ -1360,7 +1441,7 @@ public class Main {
             }
         }
 
-        // Also check saved pending requests to avoid duplicate IDs
+        // ALSO CHECK SAVED PENDING REQUESTS TO AVOID DUPLICATE IDS
         if (Files.exists(PENDING_FILE)) {
 
             try {

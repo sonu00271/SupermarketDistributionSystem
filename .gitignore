@@ -2,3 +2,8 @@
 .vscode/
 bin/
 Main_backup.txt
+Main_before_allocation.txt
+Main_output.txt
+inventory_backup.txt
+pending_requests_backup.txt
+store_inventory_backup.txt

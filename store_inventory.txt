@@ -1,2 +1,3 @@
-Greenwich Supermarket|P005|20
+Eltham Supermarket|P005|30
+Greenwich Supermarket|P005|30
 Lewisham Supermarket|P003|10
