@@ -4,20 +4,34 @@ public class Product {
     String productCode;
     String productName;
     String category;
+    String supplierName;
     double price;
     int stockQuantity;
     int expectedDemand;
 
+    // Constructor with supplier information
     public Product(String productCode, String productName,
-                   String category, double price,
-                   int stockQuantity, int expectedDemand) {
+                   String category, String supplierName,
+                   double price, int stockQuantity,
+                   int expectedDemand) {
 
         this.productCode = productCode;
         this.productName = productName;
         this.category = category;
+        this.supplierName = supplierName;
         this.price = price;
         this.stockQuantity = stockQuantity;
         this.expectedDemand = expectedDemand;
+    }
+
+    // Old constructor kept for compatibility
+    public Product(String productCode, String productName,
+                   String category, double price,
+                   int stockQuantity, int expectedDemand) {
+
+        this(productCode, productName, category,
+             "Not specified", price, stockQuantity,
+             expectedDemand);
     }
 
     public void addStock(int quantity) {
@@ -47,6 +61,7 @@ public class Product {
         System.out.println("Product Code: " + productCode);
         System.out.println("Product Name: " + productName);
         System.out.println("Category: " + category);
+        System.out.println("Supplier: " + supplierName);
         System.out.println("Price: £" + price);
         System.out.println("Stock: " + stockQuantity);
         System.out.println("Expected Demand: " + expectedDemand);

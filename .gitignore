@@ -7,3 +7,6 @@ Main_output.txt
 inventory_backup.txt
 pending_requests_backup.txt
 store_inventory_backup.txt
+
+Main_supplier_backup.txt
+Product_backup.txt

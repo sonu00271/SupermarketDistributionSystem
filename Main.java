@@ -71,6 +71,9 @@ public class Main {
                 System.out.print("Enter product category: ");
                 String newCategory = scanner.nextLine();
 
+                System.out.print("Enter supplier name: ");
+                String newSupplier = scanner.nextLine();
+
                 double newPrice = readDouble(scanner,
                         "Enter product price: ");
 
@@ -82,8 +85,10 @@ public class Main {
 
                 if (newName.trim().isEmpty()
                         || newCategory.trim().isEmpty()
+                        || newSupplier.trim().isEmpty()
                         || newName.contains("|")
                         || newCategory.contains("|")
+                        || newSupplier.contains("|")
                         || newPrice < 0
                         || newStock < 0
                         || newDemand < 0) {
@@ -96,6 +101,7 @@ public class Main {
                             newCode,
                             newName,
                             newCategory,
+                            newSupplier,
                             newPrice,
                             newStock,
                             newDemand
@@ -1066,7 +1072,8 @@ public class Main {
 
                     String[] details = line.split("\\|", -1);
 
-                    if (details.length != 5) {
+                    // SUPPORT OLD FIVE-FIELD AND NEW SIX-FIELD RECORDS
+                    if (details.length != 5 && details.length != 6) {
                         System.out.println(
                                 "Skipping invalid product record: " + line);
                         continue;
@@ -1078,11 +1085,23 @@ public class Main {
                         String name = details[1];
                         String category = details[2];
 
-                        double price = Double.parseDouble(details[3]);
-                        int demand = Integer.parseInt(details[4]);
+                        String supplier;
+                        double price;
+                        int demand;
+
+                        if (details.length == 6) {
+                            supplier = details[3];
+                            price = Double.parseDouble(details[4]);
+                            demand = Integer.parseInt(details[5]);
+                        } else {
+                            supplier = "Not specified";
+                            price = Double.parseDouble(details[3]);
+                            demand = Integer.parseInt(details[4]);
+                        }
 
                         products.add(new Product(
-                                code, name, category, price, 0, demand));
+                                code, name, category, supplier,
+                                price, 0, demand));
 
                     } catch (NumberFormatException e) {
                         System.out.println(
@@ -1098,16 +1117,20 @@ public class Main {
         } else {
 
             products.add(new Product(
-                    "P001", "Milk", "Dairy", 1.75, 0, 70));
+                    "P001", "Milk", "Dairy", "Not specified",
+                    1.75, 0, 70));
 
             products.add(new Product(
-                    "P002", "Bread", "Bakery", 1.20, 0, 90));
+                    "P002", "Bread", "Bakery", "Not specified",
+                    1.20, 0, 90));
 
             products.add(new Product(
-                    "P003", "Rice", "Grains", 2.50, 0, 40));
+                    "P003", "Rice", "Grains", "Not specified",
+                    2.50, 0, 40));
 
             products.add(new Product(
-                    "P004", "Cheese", "Dairy", 3.00, 0, 25));
+                    "P004", "Cheese", "Dairy", "Not specified",
+                    3.00, 0, 25));
 
             saveProducts(products);
         }
@@ -1124,7 +1147,8 @@ public class Main {
 
             if (product.productCode.contains("|")
                     || product.productName.contains("|")
-                    || product.category.contains("|")) {
+                    || product.category.contains("|")
+                    || product.supplierName.contains("|")) {
                 continue;
             }
 
@@ -1132,6 +1156,7 @@ public class Main {
                     product.productCode + "|"
                     + product.productName + "|"
                     + product.category + "|"
+                    + product.supplierName + "|"
                     + product.price + "|"
                     + product.expectedDemand);
         }
@@ -1503,6 +1528,7 @@ public class Main {
         System.out.println("\nProduct Name: " + product.productName);
         System.out.println("Product Code: " + product.productCode);
         System.out.println("Category: " + product.category);
+        System.out.println("Supplier: " + product.supplierName);
         System.out.println("Price: £" + product.price);
         System.out.println("London Stock: " + londonStock);
         System.out.println("Manchester Stock: " + manchesterStock);
