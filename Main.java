@@ -1004,7 +1004,77 @@ public class Main {
             default:
                 System.out.println("Invalid store management option.");
         }
+        // SUPPLIER MANAGEMENT
+System.out.println("\nSUPPLIER MANAGEMENT");
+System.out.println("1. Update supplier information");
+System.out.println("2. Display all product suppliers");
 
+int supplierChoice = readInt(scanner, "Choose an option: ");
+
+switch (supplierChoice) {
+
+    case 1:
+
+        System.out.print("Enter product code: ");
+        String supplierProductCode = scanner.nextLine();
+
+        Product supplierProduct = null;
+
+        for (Product product : products) {
+            if (product.productCode.equalsIgnoreCase(supplierProductCode)) {
+                supplierProduct = product;
+                break;
+            }
+        }
+
+        if (supplierProduct != null) {
+
+            System.out.println("Product: " + supplierProduct.productName);
+            System.out.println("Current Supplier: "
+                    + supplierProduct.supplierName);
+
+            System.out.print("Enter new supplier name: ");
+            String updatedSupplier = scanner.nextLine();
+
+            if (updatedSupplier.trim().isEmpty()
+                    || updatedSupplier.contains("|")) {
+
+                System.out.println("Invalid supplier name.");
+
+            } else {
+
+                supplierProduct.supplierName = updatedSupplier.trim();
+
+                saveProducts(products);
+
+                System.out.println("Supplier information updated successfully.");
+            }
+
+        } else {
+
+            System.out.println("Product not found.");
+        }
+
+        break;
+
+    case 2:
+
+        System.out.println("\nPRODUCT SUPPLIER LIST");
+
+        for (Product product : products) {
+
+            System.out.println(
+                    product.productCode + " - "
+                    + product.productName + " - Supplier: "
+                    + product.supplierName);
+        }
+
+        break;
+
+    default:
+
+        System.out.println("Invalid supplier management option.");
+}
         // SAVE FINAL DATA
         saveProducts(products);
         saveInventory(centre, centre2);
