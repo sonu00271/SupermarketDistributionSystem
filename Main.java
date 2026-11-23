@@ -302,7 +302,85 @@ public class Main {
             System.out.println(product.productName
                     + " - Expected Demand: " + product.expectedDemand);
         }
+                // DEMAND ANALYSIS
+        System.out.println("\n========== DEMAND ANALYSIS ==========");
 
+        int highDemandCount = 0;
+        int lowDemandCount = 0;
+        int shortageCount = 0;
+
+        // HIGH-DEMAND PRODUCTS
+        System.out.println("\nHIGH-DEMAND PRODUCTS (Demand 60 or more)");
+
+        for (Product product : products) {
+
+            if (product.expectedDemand >= 60) {
+
+                highDemandCount++;
+
+                System.out.println(product.productName
+                        + " - Expected Demand: "
+                        + product.expectedDemand);
+            }
+        }
+
+        if (highDemandCount == 0) {
+            System.out.println("No high-demand products found.");
+        }
+
+        // LOW-DEMAND PRODUCTS
+        System.out.println("\nLOW-DEMAND PRODUCTS (Demand below 30)");
+
+        for (Product product : products) {
+
+            if (product.expectedDemand < 30) {
+
+                lowDemandCount++;
+
+                System.out.println(product.productName
+                        + " - Expected Demand: "
+                        + product.expectedDemand);
+            }
+        }
+
+        if (lowDemandCount == 0) {
+            System.out.println("No low-demand products found.");
+        }
+
+        // STOCK SHORTAGE ANALYSIS
+        System.out.println("\nSTOCK SHORTAGE ANALYSIS");
+
+        for (Product product : products) {
+
+            int totalStock =
+                    centre.getAvailableStock(product.productCode)
+                    + centre2.getAvailableStock(product.productCode);
+
+            if (totalStock < product.expectedDemand) {
+
+                shortageCount++;
+
+                int shortage =
+                        product.expectedDemand - totalStock;
+
+                System.out.println("\nProduct: " + product.productName);
+                System.out.println("Available Stock: " + totalStock);
+                System.out.println("Expected Demand: "
+                        + product.expectedDemand);
+                System.out.println("Shortage: " + shortage + " units");
+            }
+        }
+
+        if (shortageCount == 0) {
+            System.out.println("No stock shortages identified.");
+        }
+
+        // DEMAND ANALYSIS SUMMARY
+        System.out.println("\nDEMAND ANALYSIS SUMMARY");
+        System.out.println("High-demand products: " + highDemandCount);
+        System.out.println("Low-demand products: " + lowDemandCount);
+        System.out.println("Products with stock shortages: "
+                + shortageCount);
         // PRODUCTS SORTED BY PRICE
         System.out.println("\nPRODUCTS SORTED BY PRICE");
 
