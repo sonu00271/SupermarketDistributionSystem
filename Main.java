@@ -718,12 +718,39 @@ public class Main {
                         System.out.println(
                                 "Unfulfilled quantity: " + remaining);
                     }
-
+                    
                     if (totalAllocated > 0) {
-                        request.store.receiveStock(
-                                request.productCode, totalAllocated);
-                    }
 
+    request.store.receiveStock(
+            request.productCode, totalAllocated);
+
+    // GET THE UPDATED STOCK AT THE STORE
+    int updatedStoreStock =
+            request.store.getStock(request.productCode);
+
+    // TEMPORARILY STORE THE REMAINING REQUESTS
+    ArrayList<ReplenishmentRequest> requestsToReorder =
+            new ArrayList<>(requestQueue);
+
+    // CLEAR THE PRIORITY QUEUE
+    requestQueue.clear();
+
+    // UPDATE REQUESTS FOR THE SAME STORE AND PRODUCT
+    for (ReplenishmentRequest queuedRequest : requestsToReorder) {
+
+        if (queuedRequest.store.storeName.equalsIgnoreCase(
+                    request.store.storeName)
+                && queuedRequest.productCode.equalsIgnoreCase(
+                    request.productCode)) {
+
+            queuedRequest.updateCurrentStock(updatedStoreStock);
+        }
+    }
+
+    // REBUILD THE QUEUE USING UPDATED PRIORITY SCORES
+    requestQueue.addAll(requestsToReorder);
+}
+                    
                     if (remaining > 0) {
                         request.quantity = remaining;
                         pendingRequests.add(request);
