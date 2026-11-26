@@ -302,7 +302,8 @@ public class Main {
             System.out.println(product.productName
                     + " - Expected Demand: " + product.expectedDemand);
         }
-                // DEMAND ANALYSIS
+
+        // DEMAND ANALYSIS
         System.out.println("\n========== DEMAND ANALYSIS ==========");
 
         int highDemandCount = 0;
@@ -381,6 +382,7 @@ public class Main {
         System.out.println("Low-demand products: " + lowDemandCount);
         System.out.println("Products with stock shortages: "
                 + shortageCount);
+
         // PRODUCTS SORTED BY PRICE
         System.out.println("\nPRODUCTS SORTED BY PRICE");
 
@@ -428,6 +430,7 @@ public class Main {
                                 Comparator.comparingInt(
                                         ReplenishmentRequest::
                                                 calculateUrgencyScore
+
                                 ).reversed()
                         );
 
@@ -718,44 +721,42 @@ public class Main {
                         System.out.println(
                                 "Unfulfilled quantity: " + remaining);
                     }
-                    
+
                     if (totalAllocated > 0) {
+                        request.store.receiveStock(
+                                request.productCode, totalAllocated);
 
-    request.store.receiveStock(
-            request.productCode, totalAllocated);
+                        int updatedStoreStock =
+                                request.store.getStock(request.productCode);
 
-    // GET THE UPDATED STOCK AT THE STORE
-    int updatedStoreStock =
-            request.store.getStock(request.productCode);
+                        ArrayList<ReplenishmentRequest> requestsToReorder =
+                                new ArrayList<>(requestQueue);
 
-    // TEMPORARILY STORE THE REMAINING REQUESTS
-    ArrayList<ReplenishmentRequest> requestsToReorder =
-            new ArrayList<>(requestQueue);
+                        requestQueue.clear();
 
-    // CLEAR THE PRIORITY QUEUE
-    requestQueue.clear();
+                        for (ReplenishmentRequest queuedRequest :
+                                requestsToReorder) {
 
-    // UPDATE REQUESTS FOR THE SAME STORE AND PRODUCT
-    for (ReplenishmentRequest queuedRequest : requestsToReorder) {
+                            if (queuedRequest.store.storeName.equalsIgnoreCase(
+                                    request.store.storeName)
+                                    && queuedRequest.productCode.equalsIgnoreCase(
+                                    request.productCode)) {
 
-        if (queuedRequest.store.storeName.equalsIgnoreCase(
-                    request.store.storeName)
-                && queuedRequest.productCode.equalsIgnoreCase(
-                    request.productCode)) {
+                                queuedRequest.updateCurrentStock(
+                                        updatedStoreStock);
+                            }
+                        }
 
-            queuedRequest.updateCurrentStock(updatedStoreStock);
-        }
-    }
+                        requestQueue.addAll(requestsToReorder);
+                    }
 
-    // REBUILD THE QUEUE USING UPDATED PRIORITY SCORES
-    requestQueue.addAll(requestsToReorder);
-}
-                    
                     if (remaining > 0) {
                         request.quantity = remaining;
                         pendingRequests.add(request);
                     }
                 }
+
+                savePendingRequests(pendingRequests);
 
                 // OPTIONAL NEW STOCK DELIVERY
                 if (!pendingRequests.isEmpty()) {
@@ -773,8 +774,9 @@ public class Main {
                     System.out.print(
                             "\nWould you like to add new stock to Manchester? (yes/no): ");
 
-                    String deliveryChoice = scanner.nextLine();
-
+                    String deliveryChoice = scanner.hasNextLine()
+                             ? scanner.nextLine().trim()
+                             : "no";
                     if (deliveryChoice.equalsIgnoreCase("yes")) {
 
                         System.out.print(
@@ -805,26 +807,32 @@ public class Main {
                             System.out.println(
                                     "\nRETRYING PENDING REQUESTS");
 
-                            for (int i = 0; i < pendingRequests.size(); i++) {
+                            // RETRY MATCHING REQUESTS IN URGENCY-PRIORITY ORDER
+                            PriorityQueue<ReplenishmentRequest> retryQueue =
+                                    new PriorityQueue<>(
+                                            Comparator.comparingInt(
+                                                    ReplenishmentRequest::calculateUrgencyScore
+                                            ).reversed()
+                                    );
 
-                                ReplenishmentRequest pending =
-                                        pendingRequests.get(i);
-
-                                if (!pending.productCode.equalsIgnoreCase(
-                                        deliveryCode)) {
-                                    continue;
+                            for (ReplenishmentRequest pending : pendingRequests) {
+                                if (pending.productCode.equalsIgnoreCase(deliveryCode)) {
+                                    retryQueue.add(pending);
                                 }
+                            }
+
+                            while (!retryQueue.isEmpty()) {
+
+                                ReplenishmentRequest pending = retryQueue.poll();
 
                                 int needed = pending.quantity;
 
                                 // CHECK STOCK IN BOTH CENTRES AGAIN
                                 int londonAvailable =
-                                        centre.getAvailableStock(
-                                                pending.productCode);
+                                        centre.getAvailableStock(pending.productCode);
 
                                 int manchesterAvailable =
-                                        centre2.getAvailableStock(
-                                                pending.productCode);
+                                        centre2.getAvailableStock(pending.productCode);
 
                                 int retryFromLondon = 0;
                                 int retryFromManchester = 0;
@@ -841,13 +849,10 @@ public class Main {
                                                 retryFromLondon);
                                     }
 
-                                    int stillNeeded =
-                                            needed - retryFromLondon;
+                                    int stillNeeded = needed - retryFromLondon;
 
                                     retryFromManchester =
-                                            Math.min(
-                                                    manchesterAvailable,
-                                                    stillNeeded);
+                                            Math.min(manchesterAvailable, stillNeeded);
 
                                     if (retryFromManchester > 0) {
                                         centre2.removeStock(
@@ -858,9 +863,7 @@ public class Main {
                                 } else {
 
                                     retryFromManchester =
-                                            Math.min(
-                                                    manchesterAvailable,
-                                                    needed);
+                                            Math.min(manchesterAvailable, needed);
 
                                     if (retryFromManchester > 0) {
                                         centre2.removeStock(
@@ -868,13 +871,10 @@ public class Main {
                                                 retryFromManchester);
                                     }
 
-                                    int stillNeeded =
-                                            needed - retryFromManchester;
+                                    int stillNeeded = needed - retryFromManchester;
 
                                     retryFromLondon =
-                                            Math.min(
-                                                    londonAvailable,
-                                                    stillNeeded);
+                                            Math.min(londonAvailable, stillNeeded);
 
                                     if (retryFromLondon > 0) {
                                         centre.removeStock(
@@ -891,20 +891,51 @@ public class Main {
                                 if (retryTotal > 0) {
                                     pending.store.receiveStock(
                                             pending.productCode, retryTotal);
+
+                                    System.out.println(
+                                            pending.requestId + " received "
+                                            + retryTotal + " units.");
+                                }
+
+                                // Update the stock figure used to calculate
+                                // urgency for other requests from this store
+                                // for the same product.
+                                int updatedStoreStock =
+                                        pending.store.getStock(pending.productCode);
+
+                                for (ReplenishmentRequest otherPending : pendingRequests) {
+                                    if (otherPending.store.storeName.equalsIgnoreCase(
+                                                pending.store.storeName)
+                                            && otherPending.productCode.equalsIgnoreCase(
+                                                pending.productCode)) {
+                                        otherPending.updateCurrentStock(
+                                                updatedStoreStock);
+                                    }
                                 }
 
                                 if (remaining == 0) {
                                     System.out.println(
-                                            pending.requestId
-                                            + " fully fulfilled.");
-                                    pendingRequests.remove(i);
-                                    i--;
+                                            pending.requestId + " fully fulfilled.");
+                                    pendingRequests.remove(pending);
                                 } else {
                                     pending.quantity = remaining;
                                     System.out.println(
-                                            pending.requestId
-                                            + " still has " + remaining
-                                            + " units pending.");
+                                            pending.requestId + " still has "
+                                            + remaining + " units pending.");
+                                }
+
+                                // Rebuild the queue because updated stock may
+                                // have changed the urgency scores.
+                                ArrayList<ReplenishmentRequest> requestsToReorder =
+                                        new ArrayList<>(retryQueue);
+
+                                retryQueue.clear();
+                                retryQueue.addAll(requestsToReorder);
+
+                                // A partial allocation means no more stock
+                                // remains for this product at either centre.
+                                if (remaining > 0) {
+                                    break;
                                 }
                             }
 
@@ -1109,77 +1140,79 @@ public class Main {
             default:
                 System.out.println("Invalid store management option.");
         }
+
         // SUPPLIER MANAGEMENT
-System.out.println("\nSUPPLIER MANAGEMENT");
-System.out.println("1. Update supplier information");
-System.out.println("2. Display all product suppliers");
+        System.out.println("\nSUPPLIER MANAGEMENT");
+        System.out.println("1. Update supplier information");
+        System.out.println("2. Display all product suppliers");
 
-int supplierChoice = readInt(scanner, "Choose an option: ");
+        int supplierChoice = readInt(scanner, "Choose an option: ");
 
-switch (supplierChoice) {
+        switch (supplierChoice) {
 
-    case 1:
+            case 1:
 
-        System.out.print("Enter product code: ");
-        String supplierProductCode = scanner.nextLine();
+                System.out.print("Enter product code: ");
+                String supplierProductCode = scanner.nextLine();
 
-        Product supplierProduct = null;
+                Product supplierProduct = null;
 
-        for (Product product : products) {
-            if (product.productCode.equalsIgnoreCase(supplierProductCode)) {
-                supplierProduct = product;
+                for (Product product : products) {
+                    if (product.productCode.equalsIgnoreCase(supplierProductCode)) {
+                        supplierProduct = product;
+                        break;
+                    }
+                }
+
+                if (supplierProduct != null) {
+
+                    System.out.println("Product: " + supplierProduct.productName);
+                    System.out.println("Current Supplier: "
+                            + supplierProduct.supplierName);
+
+                    System.out.print("Enter new supplier name: ");
+                    String updatedSupplier = scanner.nextLine();
+
+                    if (updatedSupplier.trim().isEmpty()
+                            || updatedSupplier.contains("|")) {
+
+                        System.out.println("Invalid supplier name.");
+
+                    } else {
+
+                        supplierProduct.supplierName = updatedSupplier.trim();
+
+                        saveProducts(products);
+
+                        System.out.println("Supplier information updated successfully.");
+                    }
+
+                } else {
+
+                    System.out.println("Product not found.");
+                }
+
                 break;
-            }
+
+            case 2:
+
+                System.out.println("\nPRODUCT SUPPLIER LIST");
+
+                for (Product product : products) {
+
+                    System.out.println(
+                            product.productCode + " - "
+                            + product.productName + " - Supplier: "
+                            + product.supplierName);
+                }
+
+                break;
+
+            default:
+
+                System.out.println("Invalid supplier management option.");
         }
 
-        if (supplierProduct != null) {
-
-            System.out.println("Product: " + supplierProduct.productName);
-            System.out.println("Current Supplier: "
-                    + supplierProduct.supplierName);
-
-            System.out.print("Enter new supplier name: ");
-            String updatedSupplier = scanner.nextLine();
-
-            if (updatedSupplier.trim().isEmpty()
-                    || updatedSupplier.contains("|")) {
-
-                System.out.println("Invalid supplier name.");
-
-            } else {
-
-                supplierProduct.supplierName = updatedSupplier.trim();
-
-                saveProducts(products);
-
-                System.out.println("Supplier information updated successfully.");
-            }
-
-        } else {
-
-            System.out.println("Product not found.");
-        }
-
-        break;
-
-    case 2:
-
-        System.out.println("\nPRODUCT SUPPLIER LIST");
-
-        for (Product product : products) {
-
-            System.out.println(
-                    product.productCode + " - "
-                    + product.productName + " - Supplier: "
-                    + product.supplierName);
-        }
-
-        break;
-
-    default:
-
-        System.out.println("Invalid supplier management option.");
-}
         // SAVE FINAL DATA
         saveProducts(products);
         saveInventory(centre, centre2);
@@ -1190,7 +1223,6 @@ switch (supplierChoice) {
         scanner.close();
     }
 
-    // READ INTEGER INPUT
     private static int readInt(Scanner scanner, String message) {
 
         while (true) {
@@ -1447,6 +1479,8 @@ switch (supplierChoice) {
                     "Could not save inventory: " + e.getMessage());
         }
     }
+
+    // LOAD STORES
 
     // LOAD STORES
     private static ArrayList<Store> loadStores() {
@@ -1711,3 +1745,5 @@ switch (supplierChoice) {
         System.out.println("Expected Demand: " + product.expectedDemand);
     }
 }
+
+
