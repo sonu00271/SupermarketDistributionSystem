@@ -426,13 +426,25 @@ public class Main {
             } else {
 
                 PriorityQueue<ReplenishmentRequest> requestQueue =
-                        new PriorityQueue<>(
-                                Comparator.comparingInt(
-                                        ReplenishmentRequest::
-                                                calculateUrgencyScore
-
-                                ).reversed()
-                        );
+        new PriorityQueue<>(
+                Comparator.comparingInt(
+                        ReplenishmentRequest::calculateUrgencyScore
+                ).reversed()
+                .thenComparingInt(
+                        request -> request.daysUntilDeadline
+                )
+                .thenComparing(
+                        Comparator.comparingInt(
+                                (ReplenishmentRequest request) ->
+                                        Math.max(
+                                                0,
+                                                request.expectedDemand
+                                                        - request.currentStock
+                                        )
+                        ).reversed()
+                )
+                .thenComparing(request -> request.requestId)
+        );
 
                 // LOAD PREVIOUS PENDING REQUESTS
                 ArrayList<ReplenishmentRequest> previousRequests =
