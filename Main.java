@@ -26,11 +26,9 @@ public class Main {
 
         ArrayList<Product> products = loadProducts();
 
-        DistributionCentre centre =
-                new DistributionCentre("London Distribution Centre");
+        DistributionCentre centre = new DistributionCentre("London Distribution Centre");
 
-        DistributionCentre centre2 =
-                new DistributionCentre("Manchester Distribution Centre");
+        DistributionCentre centre2 = new DistributionCentre("Manchester Distribution Centre");
 
         loadInventory(centre, centre2);
 
@@ -104,8 +102,7 @@ public class Main {
                             newSupplier,
                             newPrice,
                             newStock,
-                            newDemand
-                    );
+                            newDemand);
 
                     products.add(newProduct);
                     saveProducts(products);
@@ -179,8 +176,7 @@ public class Main {
 
         for (Product product : products) {
 
-            int totalLowStock =
-                    centre.getAvailableStock(product.productCode)
+            int totalLowStock = centre.getAvailableStock(product.productCode)
                     + centre2.getAvailableStock(product.productCode);
 
             if (totalLowStock < threshold) {
@@ -280,15 +276,13 @@ public class Main {
         // PRODUCTS RANKED BY EXPECTED DEMAND
         System.out.println("\nPRODUCTS RANKED BY EXPECTED DEMAND");
 
-        ArrayList<Product> demandRanking =
-                new ArrayList<>(products);
+        ArrayList<Product> demandRanking = new ArrayList<>(products);
 
         for (int i = 0; i < demandRanking.size() - 1; i++) {
 
             for (int j = 0; j < demandRanking.size() - i - 1; j++) {
 
-                if (demandRanking.get(j).expectedDemand
-                        < demandRanking.get(j + 1).expectedDemand) {
+                if (demandRanking.get(j).expectedDemand < demandRanking.get(j + 1).expectedDemand) {
 
                     Product temporary = demandRanking.get(j);
                     demandRanking.set(j, demandRanking.get(j + 1));
@@ -353,16 +347,14 @@ public class Main {
 
         for (Product product : products) {
 
-            int totalStock =
-                    centre.getAvailableStock(product.productCode)
+            int totalStock = centre.getAvailableStock(product.productCode)
                     + centre2.getAvailableStock(product.productCode);
 
             if (totalStock < product.expectedDemand) {
 
                 shortageCount++;
 
-                int shortage =
-                        product.expectedDemand - totalStock;
+                int shortage = product.expectedDemand - totalStock;
 
                 System.out.println("\nProduct: " + product.productName);
                 System.out.println("Available Stock: " + totalStock);
@@ -392,8 +384,7 @@ public class Main {
 
             for (int j = 0; j < priceRanking.size() - i - 1; j++) {
 
-                if (priceRanking.get(j).price
-                        > priceRanking.get(j + 1).price) {
+                if (priceRanking.get(j).price > priceRanking.get(j + 1).price) {
 
                     Product temporary = priceRanking.get(j);
                     priceRanking.set(j, priceRanking.get(j + 1));
@@ -416,7 +407,7 @@ public class Main {
         String replenishmentChoice = scanner.nextLine();
 
         if (replenishmentChoice.equalsIgnoreCase("yes")
-        || Files.exists(PENDING_FILE)) {
+                || Files.exists(PENDING_FILE)) {
 
             if (stores.isEmpty() || products.isEmpty()) {
 
@@ -425,30 +416,22 @@ public class Main {
 
             } else {
 
-                PriorityQueue<ReplenishmentRequest> requestQueue =
-        new PriorityQueue<>(
-                Comparator.comparingInt(
-                        ReplenishmentRequest::calculateUrgencyScore
-                ).reversed()
-                .thenComparingInt(
-                        request -> request.daysUntilDeadline
-                )
-                .thenComparing(
+                PriorityQueue<ReplenishmentRequest> requestQueue = new PriorityQueue<>(
                         Comparator.comparingInt(
-                                (ReplenishmentRequest request) ->
-                                        Math.max(
-                                                0,
-                                                request.expectedDemand
-                                                        - request.currentStock
-                                        )
-                        ).reversed()
-                )
-                .thenComparing(request -> request.requestId)
-        );
+                                ReplenishmentRequest::calculateUrgencyScore).reversed()
+                                .thenComparingInt(
+                                        request -> request.daysUntilDeadline)
+                                .thenComparing(
+                                        Comparator.comparingInt(
+                                                (ReplenishmentRequest request) -> Math.max(
+                                                        0,
+                                                        request.expectedDemand
+                                                                - request.currentStock))
+                                                .reversed())
+                                .thenComparing(request -> request.requestId));
 
                 // LOAD PREVIOUS PENDING REQUESTS
-                ArrayList<ReplenishmentRequest> previousRequests =
-                        loadPendingRequests(stores, products);
+                ArrayList<ReplenishmentRequest> previousRequests = loadPendingRequests(stores, products);
 
                 requestQueue.addAll(previousRequests);
 
@@ -516,9 +499,8 @@ public class Main {
                     int requestedQuantity = readInt(scanner,
                             "Enter requested quantity: ");
 
-                    int currentStoreStock =
-                            selectedStore.getStock(
-                                    selectedProduct.productCode);
+                    int currentStoreStock = selectedStore.getStock(
+                            selectedProduct.productCode);
 
                     System.out.println("Current stock at "
                             + selectedStore.storeName + ": "
@@ -542,16 +524,14 @@ public class Main {
                     String requestId = String.format(
                             "R%03d", requestCounter);
 
-                    ReplenishmentRequest request =
-                            new ReplenishmentRequest(
-                                    requestId,
-                                    selectedStore,
-                                    selectedProduct.productCode,
-                                    requestedQuantity,
-                                    currentStoreStock,
-                                    expectedDemand,
-                                    daysUntilDeadline
-                            );
+                    ReplenishmentRequest request = new ReplenishmentRequest(
+                            requestId,
+                            selectedStore,
+                            selectedProduct.productCode,
+                            requestedQuantity,
+                            currentStoreStock,
+                            expectedDemand,
+                            daysUntilDeadline);
 
                     requestQueue.add(request);
 
@@ -640,8 +620,7 @@ public class Main {
                 System.out.println("\nPROCESSING REPLENISHMENT REQUESTS");
                 System.out.println("---------------------------------");
 
-                ArrayList<ReplenishmentRequest> pendingRequests =
-                        new ArrayList<>();
+                ArrayList<ReplenishmentRequest> pendingRequests = new ArrayList<>();
 
                 while (!requestQueue.isEmpty()) {
 
@@ -655,11 +634,9 @@ public class Main {
                     int needed = request.quantity;
 
                     // CHECK STOCK IN BOTH DISTRIBUTION CENTRES
-                    int londonAvailable =
-                            centre.getAvailableStock(request.productCode);
+                    int londonAvailable = centre.getAvailableStock(request.productCode);
 
-                    int manchesterAvailable =
-                            centre2.getAvailableStock(request.productCode);
+                    int manchesterAvailable = centre2.getAvailableStock(request.productCode);
 
                     int allocatedFromLondon = 0;
                     int allocatedFromManchester = 0;
@@ -668,53 +645,25 @@ public class Main {
                     // IF STOCK IS EQUAL, LONDON IS USED FIRST
                     if (londonAvailable >= manchesterAvailable) {
 
-                        allocatedFromLondon =
-                                Math.min(londonAvailable, needed);
+                        allocatedFromLondon = centre.allocateStock(request.productCode, needed);
 
-                        if (allocatedFromLondon > 0) {
-                            centre.removeStock(
-                                    request.productCode,
-                                    allocatedFromLondon);
-                        }
+                        int stillNeeded = needed - allocatedFromLondon;
 
-                        int stillNeeded =
-                                needed - allocatedFromLondon;
-
-                        allocatedFromManchester =
-                                Math.min(manchesterAvailable, stillNeeded);
-
-                        if (allocatedFromManchester > 0) {
-                            centre2.removeStock(
-                                    request.productCode,
-                                    allocatedFromManchester);
+                        if (stillNeeded > 0) {
+                            allocatedFromManchester = centre2.allocateStock(request.productCode, stillNeeded);
                         }
 
                     } else {
 
-                        allocatedFromManchester =
-                                Math.min(manchesterAvailable, needed);
+                        allocatedFromManchester = centre2.allocateStock(request.productCode, needed);
 
-                        if (allocatedFromManchester > 0) {
-                            centre2.removeStock(
-                                    request.productCode,
-                                    allocatedFromManchester);
-                        }
+                        int stillNeeded = needed - allocatedFromManchester;
 
-                        int stillNeeded =
-                                needed - allocatedFromManchester;
-
-                        allocatedFromLondon =
-                                Math.min(londonAvailable, stillNeeded);
-
-                        if (allocatedFromLondon > 0) {
-                            centre.removeStock(
-                                    request.productCode,
-                                    allocatedFromLondon);
+                        if (stillNeeded > 0) {
+                            allocatedFromLondon = centre.allocateStock(request.productCode, stillNeeded);
                         }
                     }
-
-                    int totalAllocated =
-                            allocatedFromLondon + allocatedFromManchester;
+                    int totalAllocated = allocatedFromLondon + allocatedFromManchester;
 
                     int remaining = needed - totalAllocated;
 
@@ -738,21 +687,18 @@ public class Main {
                         request.store.receiveStock(
                                 request.productCode, totalAllocated);
 
-                        int updatedStoreStock =
-                                request.store.getStock(request.productCode);
+                        int updatedStoreStock = request.store.getStock(request.productCode);
 
-                        ArrayList<ReplenishmentRequest> requestsToReorder =
-                                new ArrayList<>(requestQueue);
+                        ArrayList<ReplenishmentRequest> requestsToReorder = new ArrayList<>(requestQueue);
 
                         requestQueue.clear();
 
-                        for (ReplenishmentRequest queuedRequest :
-                                requestsToReorder) {
+                        for (ReplenishmentRequest queuedRequest : requestsToReorder) {
 
                             if (queuedRequest.store.storeName.equalsIgnoreCase(
                                     request.store.storeName)
                                     && queuedRequest.productCode.equalsIgnoreCase(
-                                    request.productCode)) {
+                                            request.productCode)) {
 
                                 queuedRequest.updateCurrentStock(
                                         updatedStoreStock);
@@ -787,8 +733,8 @@ public class Main {
                             "\nWould you like to add new stock to Manchester? (yes/no): ");
 
                     String deliveryChoice = scanner.hasNextLine()
-                             ? scanner.nextLine().trim()
-                             : "no";
+                            ? scanner.nextLine().trim()
+                            : "no";
                     if (deliveryChoice.equalsIgnoreCase("yes")) {
 
                         System.out.print(
@@ -820,12 +766,9 @@ public class Main {
                                     "\nRETRYING PENDING REQUESTS");
 
                             // RETRY MATCHING REQUESTS IN URGENCY-PRIORITY ORDER
-                            PriorityQueue<ReplenishmentRequest> retryQueue =
-                                    new PriorityQueue<>(
-                                            Comparator.comparingInt(
-                                                    ReplenishmentRequest::calculateUrgencyScore
-                                            ).reversed()
-                                    );
+                            PriorityQueue<ReplenishmentRequest> retryQueue = new PriorityQueue<>(
+                                    Comparator.comparingInt(
+                                            ReplenishmentRequest::calculateUrgencyScore).reversed());
 
                             for (ReplenishmentRequest pending : pendingRequests) {
                                 if (pending.productCode.equalsIgnoreCase(deliveryCode)) {
@@ -840,11 +783,9 @@ public class Main {
                                 int needed = pending.quantity;
 
                                 // CHECK STOCK IN BOTH CENTRES AGAIN
-                                int londonAvailable =
-                                        centre.getAvailableStock(pending.productCode);
+                                int londonAvailable = centre.getAvailableStock(pending.productCode);
 
-                                int manchesterAvailable =
-                                        centre2.getAvailableStock(pending.productCode);
+                                int manchesterAvailable = centre2.getAvailableStock(pending.productCode);
 
                                 int retryFromLondon = 0;
                                 int retryFromManchester = 0;
@@ -852,8 +793,7 @@ public class Main {
                                 // USE THE CENTRE WITH MORE STOCK FIRST
                                 if (londonAvailable >= manchesterAvailable) {
 
-                                    retryFromLondon =
-                                            Math.min(londonAvailable, needed);
+                                    retryFromLondon = Math.min(londonAvailable, needed);
 
                                     if (retryFromLondon > 0) {
                                         centre.removeStock(
@@ -863,8 +803,7 @@ public class Main {
 
                                     int stillNeeded = needed - retryFromLondon;
 
-                                    retryFromManchester =
-                                            Math.min(manchesterAvailable, stillNeeded);
+                                    retryFromManchester = Math.min(manchesterAvailable, stillNeeded);
 
                                     if (retryFromManchester > 0) {
                                         centre2.removeStock(
@@ -874,8 +813,7 @@ public class Main {
 
                                 } else {
 
-                                    retryFromManchester =
-                                            Math.min(manchesterAvailable, needed);
+                                    retryFromManchester = Math.min(manchesterAvailable, needed);
 
                                     if (retryFromManchester > 0) {
                                         centre2.removeStock(
@@ -885,8 +823,7 @@ public class Main {
 
                                     int stillNeeded = needed - retryFromManchester;
 
-                                    retryFromLondon =
-                                            Math.min(londonAvailable, stillNeeded);
+                                    retryFromLondon = Math.min(londonAvailable, stillNeeded);
 
                                     if (retryFromLondon > 0) {
                                         centre.removeStock(
@@ -895,8 +832,7 @@ public class Main {
                                     }
                                 }
 
-                                int retryTotal =
-                                        retryFromLondon + retryFromManchester;
+                                int retryTotal = retryFromLondon + retryFromManchester;
 
                                 int remaining = needed - retryTotal;
 
@@ -906,20 +842,19 @@ public class Main {
 
                                     System.out.println(
                                             pending.requestId + " received "
-                                            + retryTotal + " units.");
+                                                    + retryTotal + " units.");
                                 }
 
                                 // Update the stock figure used to calculate
                                 // urgency for other requests from this store
                                 // for the same product.
-                                int updatedStoreStock =
-                                        pending.store.getStock(pending.productCode);
+                                int updatedStoreStock = pending.store.getStock(pending.productCode);
 
                                 for (ReplenishmentRequest otherPending : pendingRequests) {
                                     if (otherPending.store.storeName.equalsIgnoreCase(
-                                                pending.store.storeName)
+                                            pending.store.storeName)
                                             && otherPending.productCode.equalsIgnoreCase(
-                                                pending.productCode)) {
+                                                    pending.productCode)) {
                                         otherPending.updateCurrentStock(
                                                 updatedStoreStock);
                                     }
@@ -933,13 +868,12 @@ public class Main {
                                     pending.quantity = remaining;
                                     System.out.println(
                                             pending.requestId + " still has "
-                                            + remaining + " units pending.");
+                                                    + remaining + " units pending.");
                                 }
 
                                 // Rebuild the queue because updated stock may
                                 // have changed the urgency scores.
-                                ArrayList<ReplenishmentRequest> requestsToReorder =
-                                        new ArrayList<>(retryQueue);
+                                ArrayList<ReplenishmentRequest> requestsToReorder = new ArrayList<>(retryQueue);
 
                                 retryQueue.clear();
                                 retryQueue.addAll(requestsToReorder);
@@ -968,9 +902,9 @@ public class Main {
                     for (ReplenishmentRequest pending : pendingRequests) {
                         System.out.println(
                                 pending.requestId + " - "
-                                + pending.store.storeName + " - "
-                                + pending.productCode + " - Remaining: "
-                                + pending.quantity);
+                                        + pending.store.storeName + " - "
+                                        + pending.productCode + " - Remaining: "
+                                        + pending.quantity);
                     }
                 }
 
@@ -1141,7 +1075,7 @@ public class Main {
 
                     System.out.println(
                             storeToRemove.storeName
-                            + " removed successfully.");
+                                    + " removed successfully.");
 
                 } else {
                     System.out.println("Store not found.");
@@ -1214,8 +1148,8 @@ public class Main {
 
                     System.out.println(
                             product.productCode + " - "
-                            + product.productName + " - Supplier: "
-                            + product.supplierName);
+                                    + product.productName + " - Supplier: "
+                                    + product.supplierName);
                 }
 
                 break;
@@ -1373,11 +1307,11 @@ public class Main {
 
             productLines.add(
                     product.productCode + "|"
-                    + product.productName + "|"
-                    + product.category + "|"
-                    + product.supplierName + "|"
-                    + product.price + "|"
-                    + product.expectedDemand);
+                            + product.productName + "|"
+                            + product.category + "|"
+                            + product.supplierName + "|"
+                            + product.price + "|"
+                            + product.expectedDemand);
         }
 
         try {
@@ -1471,15 +1405,15 @@ public class Main {
         for (String productCode : centre.inventory.keySet()) {
             inventoryLines.add(
                     centre.centreName + "|"
-                    + productCode + "|"
-                    + centre.inventory.get(productCode));
+                            + productCode + "|"
+                            + centre.inventory.get(productCode));
         }
 
         for (String productCode : centre2.inventory.keySet()) {
             inventoryLines.add(
                     centre2.centreName + "|"
-                    + productCode + "|"
-                    + centre2.inventory.get(productCode));
+                            + productCode + "|"
+                            + centre2.inventory.get(productCode));
         }
 
         try {
@@ -1550,21 +1484,19 @@ public class Main {
     private static void savePendingRequests(
             ArrayList<ReplenishmentRequest> requests) {
 
-        try (BufferedWriter writer =
-                     new BufferedWriter(
-                             new FileWriter(PENDING_FILE.toFile()))) {
+        try (BufferedWriter writer = new BufferedWriter(
+                new FileWriter(PENDING_FILE.toFile()))) {
 
             for (ReplenishmentRequest request : requests) {
 
                 writer.write(
                         request.requestId + "|"
-                        + request.store.storeName + "|"
-                        + request.productCode + "|"
-                        + request.quantity + "|"
-                        + request.currentStock + "|"
-                        + request.expectedDemand + "|"
-                        + request.daysUntilDeadline
-                );
+                                + request.store.storeName + "|"
+                                + request.productCode + "|"
+                                + request.quantity + "|"
+                                + request.currentStock + "|"
+                                + request.expectedDemand + "|"
+                                + request.daysUntilDeadline);
 
                 writer.newLine();
             }
@@ -1582,16 +1514,14 @@ public class Main {
             ArrayList<Store> stores,
             ArrayList<Product> products) {
 
-        ArrayList<ReplenishmentRequest> requests =
-                new ArrayList<>();
+        ArrayList<ReplenishmentRequest> requests = new ArrayList<>();
 
         if (!Files.exists(PENDING_FILE)) {
             return requests;
         }
 
-        try (BufferedReader reader =
-                     new BufferedReader(
-                             new FileReader(PENDING_FILE.toFile()))) {
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader(PENDING_FILE.toFile()))) {
 
             String line;
 
@@ -1636,16 +1566,14 @@ public class Main {
                         continue;
                     }
 
-                    ReplenishmentRequest request =
-                            new ReplenishmentRequest(
-                                    data[0],
-                                    selectedStore,
-                                    data[2],
-                                    quantity,
-                                    currentStock,
-                                    demand,
-                                    deadline
-                            );
+                    ReplenishmentRequest request = new ReplenishmentRequest(
+                            data[0],
+                            selectedStore,
+                            data[2],
+                            quantity,
+                            currentStock,
+                            demand,
+                            deadline);
 
                     requests.add(request);
 
@@ -1699,8 +1627,7 @@ public class Main {
                     if (data.length > 0
                             && data[0].matches("R\\d+")) {
 
-                        int existingNumber =
-                                Integer.parseInt(data[0].substring(1));
+                        int existingNumber = Integer.parseInt(data[0].substring(1));
 
                         nextCounter = Math.max(
                                 nextCounter, existingNumber + 1);
@@ -1738,11 +1665,9 @@ public class Main {
             DistributionCentre centre,
             DistributionCentre centre2) {
 
-        int londonStock =
-                centre.getAvailableStock(product.productCode);
+        int londonStock = centre.getAvailableStock(product.productCode);
 
-        int manchesterStock =
-                centre2.getAvailableStock(product.productCode);
+        int manchesterStock = centre2.getAvailableStock(product.productCode);
 
         int totalStock = londonStock + manchesterStock;
 
@@ -1757,5 +1682,3 @@ public class Main {
         System.out.println("Expected Demand: " + product.expectedDemand);
     }
 }
-
-
