@@ -615,6 +615,67 @@ public class Main {
                         }
                     }
                 }
+                
+
+// STORE REPLENISHMENT PRIORITY RANKING
+System.out.println("\nSTORE REPLENISHMENT PRIORITY RANKING");
+System.out.println("------------------------------------");
+
+ArrayList<String> rankedStoreNames = new ArrayList<>();
+ArrayList<Integer> storeUrgencyScores = new ArrayList<>();
+
+// Calculate the combined urgency score for each store
+for (ReplenishmentRequest pending : requestQueue) {
+
+    String storeName = pending.store.storeName;
+    int urgency = pending.calculateUrgencyScore();
+
+    int storeIndex = rankedStoreNames.indexOf(storeName);
+
+    if (storeIndex == -1) {
+        rankedStoreNames.add(storeName);
+        storeUrgencyScores.add(urgency);
+    } else {
+        storeUrgencyScores.set(
+                storeIndex,
+                storeUrgencyScores.get(storeIndex) + urgency
+        );
+    }
+}
+
+// Sort stores by combined urgency, highest first
+for (int i = 0; i < rankedStoreNames.size(); i++) {
+
+    for (int j = i + 1; j < rankedStoreNames.size(); j++) {
+
+        if (storeUrgencyScores.get(j) > storeUrgencyScores.get(i)) {
+
+            int temporaryScore = storeUrgencyScores.get(i);
+            storeUrgencyScores.set(i, storeUrgencyScores.get(j));
+            storeUrgencyScores.set(j, temporaryScore);
+
+            String temporaryName = rankedStoreNames.get(i);
+            rankedStoreNames.set(i, rankedStoreNames.get(j));
+            rankedStoreNames.set(j, temporaryName);
+        }
+    }
+}
+
+if (rankedStoreNames.isEmpty()) {
+
+    System.out.println("No outstanding replenishment requests to rank.");
+
+} else {
+
+    for (int i = 0; i < rankedStoreNames.size(); i++) {
+
+        System.out.println(
+                (i + 1) + ". " + rankedStoreNames.get(i)
+                + " | Total urgency score: "
+                + storeUrgencyScores.get(i)
+        );
+    }
+}
 
                 // PROCESS REQUESTS
                 System.out.println("\nPROCESSING REPLENISHMENT REQUESTS");
